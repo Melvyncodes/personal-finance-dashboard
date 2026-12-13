@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ledger Groups</title><link rel="stylesheet" href="./style.css">
+<main><h1>Ledger Groups</h1><p>Enter one transaction per line. Positive amounts are income. Expenses are grouped by size using the largest gap between amounts.</p>
+<form><label for="input">Ledger entries (label, signed USD amount)</label><textarea id="input" name="input" rows="6">Pay,1800.00
+Rent,-700
+Food,-125
+Books,-90</textarea>
+<button>Summarize ledger</button></form><dl id="results" aria-live="polite"></dl>
+</main><script type="module" src="./app.mjs"></script></html>
