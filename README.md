@@ -17,3 +17,7 @@ From the repository root, run `python -m http.server 8000 --bind 127.0.0.1` and 
 ## Files and limits
 
 Read index.html for the form, model.mjs for the calculations and app.mjs for the display. USD only. Labels cannot contain commas. Enter up to 1,000 rows with at most eight whole-dollar digits and two decimal places. No account connection, budget forecast or persistent ledger.
+
+## Design reference
+
+[Actual Budget's report dashboard](https://actualbudget.org/docs/reports/) informed the balance summary and spending breakdown. Ledger Groups uses an editable text ledger and compares expenses by amount.

@@ -1,4 +1,4 @@
-export function analyze(input) {
+export function summarizeLedger(input) {
   let income = 0;
   let spending = 0;
   const expenses = [];
@@ -20,11 +20,16 @@ export function analyze(input) {
     const difference = expenses[i].cents - expenses[i - 1].cents;
     if (difference > gap) { gap = difference; split = i; }
   }
+  return { income, spending, lower: expenses.slice(0, split), higher: expenses.slice(split) };
+}
+
+export function analyze(input) {
+  const { income, spending, lower, higher } = summarizeLedger(input);
   const money = cents => (cents / 100).toFixed(2);
   const list = rows => rows.map(row => row.label + ' $' + money(row.cents)).join(', ') || 'None';
   return [
     ['Income', '$' + money(income)], ['Spending', '$' + money(spending)],
     ['Balance change', '$' + money(income - spending)],
-    ['Lower expenses', list(expenses.slice(0, split))], ['Higher expenses', list(expenses.slice(split))]
+    ['Lower expenses', list(lower)], ['Higher expenses', list(higher)]
   ];
 }

@@ -1,10 +1,32 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Ledger Groups</title><link rel="stylesheet" href="./style.css">
-<main><h1>Ledger Groups</h1><p>Enter one transaction per line. Positive amounts are income. Expenses are grouped by size using the largest gap between amounts.</p>
-<form><label for="input">Ledger entries (label, signed USD amount)</label><textarea id="input" name="input" rows="6">Pay,1800.00
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ledger Groups</title>
+  <link rel="stylesheet" href="./style.css"><script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <main>
+    <header><h1>Ledger Groups</h1><p>Balance a small ledger and see which expenses stand apart.</p></header>
+    <div class="workspace">
+      <form>
+        <h2>Transactions</h2>
+        <label for="input">One label and signed USD amount per line</label>
+        <textarea id="input" name="input" rows="8" spellcheck="false">Pay,1800.00
 Rent,-700
 Food,-125
 Books,-90</textarea>
-<button>Summarize ledger</button></form><dl id="results" aria-live="polite"></dl>
-</main><script type="module" src="./app.mjs"></script></html>
+        <div class="actions"><button>Summarize ledger</button><button id="sample" type="button">Restore sample</button></div>
+        <p class="hint">Example: <code>Rent,-700</code>. Use a minus sign for expenses.</p>
+        <p id="status" role="status"></p>
+      </form>
+      <section id="results" aria-label="Ledger overview" hidden>
+        <dl id="totals"></dl>
+        <h2>Expenses by size</h2>
+        <div id="groups"></div>
+        <p class="hint">The largest gap between amounts sets the split.</p>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
