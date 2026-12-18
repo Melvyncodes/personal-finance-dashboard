@@ -34,3 +34,8 @@ Run the batch-rollback test against a throwaway local PostgreSQL database:
 test run uses in-memory PGlite and skips the optional networked PostgreSQL case.
 The regression checks that an invalid Plaid API amount or pending flag aborts both
 the transaction batch and its cursor update, even after a valid row was written.
+
+The full-stack statement picker includes every month present in the ledger.
+The dashboard computes totals, categories, transfers and spending clusters from
+the entire selected month. Only the detail table is capped (latest 500 posted
+USD rows, with an explicit count when truncated).

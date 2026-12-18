@@ -3,6 +3,7 @@ create table if not exists ledger_tx (
  id text primary key, tx_date date not null, label text not null, cents integer not null,
  currency text not null, category text not null, pending boolean not null
 );
+create index if not exists ledger_tx_statement_date_idx on ledger_tx (tx_date desc,id);
 create table if not exists ledger_cursor (item text primary key, cursor text not null);
 `;
 const categories = { FOOD_AND_DRINK:'Food', GENERAL_MERCHANDISE:'Shopping', RENT_AND_UTILITIES:'Housing', TRANSPORTATION:'Transport', ENTERTAINMENT:'Entertainment', INCOME:'Income', TRANSFER_IN:'Transfers', TRANSFER_OUT:'Transfers', LOAN_PAYMENTS:'Debt payments' };
