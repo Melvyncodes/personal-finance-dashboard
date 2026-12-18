@@ -26,3 +26,11 @@ The [Plaid Sandbox API](https://plaid.com/docs/api/sandbox/) and [Transactions S
 ## Evidence
 
 `npm test` exercises calendar totals, type validation, PostgreSQL commit/rollback and cursor checks, and a mock of Plaid's pagination mutation. `npm run build` compiles the Next.js app. Files under `lib/` separate the Sandbox client, PostgreSQL adapter, and calculations.
+
+### Native PostgreSQL regression
+
+Run the batch-rollback test against a throwaway local PostgreSQL database:
+`LEDGER_TEST_DATABASE_URL=postgres://localhost/ledger_test npm test`. The ordinary
+test run uses in-memory PGlite and skips the optional networked PostgreSQL case.
+The regression checks that an invalid Plaid API amount or pending flag aborts both
+the transaction batch and its cursor update, even after a valid row was written.

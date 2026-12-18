@@ -7,10 +7,11 @@ create table if not exists ledger_cursor (item text primary key, cursor text not
 `;
 const categories = { FOOD_AND_DRINK:'Food', GENERAL_MERCHANDISE:'Shopping', RENT_AND_UTILITIES:'Housing', TRANSPORTATION:'Transport', ENTERTAINMENT:'Entertainment', INCOME:'Income', TRANSFER_IN:'Transfers', TRANSFER_OUT:'Transfers', LOAN_PAYMENTS:'Debt payments' };
 export function normalize(tx) {
+ if (!tx || !Number.isFinite(tx.amount) || typeof tx.pending !== 'boolean') throw Error('Invalid sandbox transaction');
  const raw = tx.personal_finance_category?.primary;
- const cents = Math.round(Number(tx.amount)*100);
+ const cents = Math.round(tx.amount*100);
  if (!tx.transaction_id || !/^\d{4}-\d{2}-\d{2}$/.test(tx.date) || !Number.isSafeInteger(cents) || Math.abs(cents)>2e9) throw Error('Invalid sandbox transaction');
- return [tx.transaction_id, tx.date, (tx.merchant_name || tx.name || 'Unlabelled').slice(0,250), cents, tx.iso_currency_code || 'OTHER', categories[raw] || 'Other', Boolean(tx.pending)];
+ return [tx.transaction_id, tx.date, (tx.merchant_name || tx.name || 'Unlabelled').slice(0,250), cents, tx.iso_currency_code || 'OTHER', categories[raw] || 'Other', tx.pending];
 }
 export async function persist(db, item, previous, batch) {
  return db.transaction(async q=>{
