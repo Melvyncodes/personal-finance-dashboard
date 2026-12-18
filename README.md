@@ -21,3 +21,7 @@ Read index.html for the form, model.mjs for the calculations and app.mjs for the
 ## Design reference
 
 [Actual Budget's report dashboard](https://actualbudget.org/docs/reports/) informed the balance summary and spending breakdown. Ledger Groups uses an editable text ledger and compares expenses by amount.
+
+## Full-stack portfolio build
+
+The original GitHub Pages calculator above remains available. The [Next.js/PostgreSQL edition](full-stack/) adds selectable statement months, Plaid Sandbox transaction import, category breakdowns, spending clusters, and a fixture mode that needs no credentials.
