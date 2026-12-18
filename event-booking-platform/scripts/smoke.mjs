@@ -1,0 +1,28 @@
+import assert from 'node:assert/strict';
+const base='http://127.0.0.1:'+Number(process.env.PORT||4385);
+let cookie;
+const headers=()=>cookie?{cookie}:{};
+const get=async path=>{const r=await fetch(base+path,{headers:headers()});assert.equal(r.status,200);return r.text();};
+const form=async(html,label,fields)=>{
+ const tag=html.match(/<form[^>]*>[\s\S]*?<\/form>/g).find(f=>f.includes('>'+label+'<'));
+ assert.ok(tag,label);
+ const action=tag.match(/name="(\$ACTION_ID_[a-f\d]+)"/)?.[1];assert.ok(action);
+ const body=new FormData();body.append(action,'');
+ for(const [k,v] of Object.entries(fields))body.append(k,v);
+ const r=await fetch(base+'/',{method:'POST',redirect:'manual',headers:{origin:base,...headers()},body});
+ assert.equal(r.status,303);
+ const next=r.headers.get('set-cookie'); if(next)cookie=next.split(';')[0];
+ return get(r.headers.get('location'));
+};
+let h=await get('/');assert.match(h,/Sketch &amp; Share/);
+h=await form(h,'Reserve a seat',{event:'1',name:'Test Guest',email:'guest@example.test'});assert.match(h,/RSVP confirmed/);assert.match(h,/3 SEATS LEFT/);
+h=await form(h,'Reserve a seat',{event:'1',name:'Test Guest',email:'guest@example.test'});assert.match(h,/already holds a seat/);
+h=await form(h,'Sign in',{password:'local-demo-only'});assert.match(h,/Create an event/);
+h=await form(h,'Create event',{operation:'create',title:'QA Night',place:'Lab',starts:new Date(Date.now()+86400000).toISOString().slice(0,16),capacity:'9'});
+assert.match(h,/QA Night/);assert.match(h,/Event created/);assert.match(h,/Confirmation log/);
+h=await form(h,'Save changes',{operation:'edit',event:'3',title:'QA Workshop',place:'Bench',starts:new Date(Date.now()+86400000).toISOString().slice(0,16),capacity:'7'});
+assert.match(h,/QA Workshop/);assert.match(h,/Event updated/);
+h=await form(h,'Remove / cancel event',{operation:'remove',event:'3'});
+assert.match(h,/Event removed or cancelled/);assert.doesNotMatch(h,/QA Workshop/);
+h=await form(h,'Sign out',{});assert.match(h,/Organizer passphrase/);assert.doesNotMatch(h,/Confirmation log/);
+console.log('HTTP smoke: RSVP, idempotency, organizer sign-in, event CRUD, outbox state and sign-out passed.');
