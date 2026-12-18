@@ -6,6 +6,9 @@ create table if not exists events(id serial primary key,title text not null,plac
 create table if not exists rsvps(id serial primary key,event_id int not null references events(id),name text not null,email text not null,created timestamptz not null default now(),unique(event_id,email));
 create table if not exists confirmations(rsvp_id int primary key references rsvps(id),state text not null default 'pending' check(state in ('pending','sending','sent','failed')),recipient text not null,subject text not null,body text not null);
 create table if not exists sessions(token text primary key,expires timestamptz not null);
+alter table confirmations add column if not exists test_key text;
+alter table confirmations add column if not exists test_outcome text;
+alter table confirmations add column if not exists test_provider_id text;
 `;
 export async function openDb(url){
  if(!url){
