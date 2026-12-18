@@ -9,6 +9,8 @@ create table if not exists sessions(token text primary key,expires timestamptz n
 alter table confirmations add column if not exists test_key text;
 alter table confirmations add column if not exists test_outcome text;
 alter table confirmations add column if not exists test_provider_id text;
+alter table events add column if not exists seed_key text;
+create unique index if not exists events_seed_key_unique on events(seed_key);
 `;
 export async function openDb(url){
  if(!url){
@@ -16,11 +18,34 @@ export async function openDb(url){
   await db.query("insert into events(title,place,starts,capacity) values ($1,$2,now()+interval '7 days',4),($3,$4,now()+interval '14 days',8)",['Sketch & Share','Studio A','Small Systems Lab','Meeting Room B']);
   return db;
  }
- const pool=new pg.Pool({connectionString:url,max:4});await pool.query(schema);
+ const pool=new pg.Pool({connectionString:url,max:4,connectionTimeoutMillis:5000,statement_timeout:5000,query_timeout:8000,idleTimeoutMillis:15000});
+ // Idle connection errors already invalidate those connections; prevent a process-level exception.
+ pool.on('error',()=>{});
+ // Keep DDL serialized for separate processes sharing an empty staging database.
+ try{
+  const c=await pool.connect();
+  try{
+   await c.query('BEGIN');
+   await c.query('select pg_advisory_xact_lock($1,$2)',[712585,1397051731]);
+   await c.query(schema);
+   await c.query('COMMIT');
+  }catch(e){await c.query('ROLLBACK').catch(()=>{});throw e;}
+  finally{c.release();}
+ }catch(e){await pool.end().catch(()=>{});throw e;}
  return {query:(s,a)=>pool.query(s,a),close:()=>pool.end(),async transaction(fn){
-  const c=await pool.connect();try{await c.query('BEGIN');const r=await fn(c);await c.query('COMMIT');return r;}catch(e){await c.query('ROLLBACK');throw e;}finally{c.release();}
+  const c=await pool.connect();let discard=false;
+  try{await c.query('BEGIN');const r=await fn(c);await c.query('COMMIT');return r;}
+  catch(e){try{await c.query('ROLLBACK');}catch{discard=true;}throw e;}
+  finally{c.release(discard);}
  }};
 }
+export async function seedStaging(db){
+ const result=await db.query(`insert into events(seed_key,title,place,starts,capacity)
+  values ($1,$2,$3,now()+interval '14 days',1) on conflict(seed_key) do nothing returning id`,
+  ['seat-signal-staging-v1','Sketch & Share | Fictional QA','Staging Studio A']);
+ return {inserted:result.rows.length===1};
+}
+
 export function validEvent(input){
  const title=String(input.title||'').trim(), place=String(input.place||'').trim();
  const starts=new Date(input.starts), capacity=Number(input.capacity);

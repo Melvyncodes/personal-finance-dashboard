@@ -30,3 +30,35 @@ This operator-only check accepts **one synthetic pending outbox row**. It is not
 The check is tested with mocked provider responses; no live key or actual provider acceptance is included. See [Resend's test-address documentation](https://resend.com/changelog/sending-test-emails). A production sender or background worker is a separate feature, not enabled by the test key.
 
 `npm test` exercises booking and event CRUD through SQL, revocable administrator sessions and a real SMTP protocol exchange to a loopback test sink. The default-credential lab binds to localhost. Public deployment would additionally need a strong identity provider or rate limiting, HTTPS, secure cookies, guest verification, a real delivery worker, and operational monitoring.
+
+## Protected hosting preview (optional, not a public launch)
+
+Run only behind host-enforced access protection. If using Vercel, import only this
+folder (`event-booking-platform`) from the `portfolio-event-booking` branch,
+scope these variables to **Preview** only, and verify that a signed-out browser
+cannot access the raw URL before entering any fixtures. This app rejects Vercel
+production builds at runtime. Do not disable protection to make a share link.
+
+- `SEAT_SIGNAL_MODE=protected-preview`
+- `DATABASE_URL`: pooled TLS PostgreSQL URL for a **dedicated fictional staging database**, with `sslmode=require` or `sslmode=verify-full`. Never reuse customer data or the finance database.
+- `ADMIN_PASSPHRASE`: a private generated passphrase, at least 16 characters.
+- `COOKIE_SECURE=true`; leave SMTP and Resend disabled in this environment.
+
+The hosted runtime fails closed if these requirements are missing. It uses secure
+session cookies, accepts only fictional `@example.test` RSVP addresses, and
+does not send confirmation mail. Test the email adapter separately on loopback.
+A transient database initialization failure can be retried by the next request.
+An empty hosted database intentionally has no events. Once the dedicated staging
+DB is configured locally with the same preview settings, run:
+
+```sh
+npm run seed:staging -- --confirm-fictional-staging
+```
+
+This inserts one future fictional event with one seat. Re-running or running
+concurrently does not duplicate the event, change its date, or erase bookings.
+Use a fresh staging database or edit the event as organizer for later tests.
+Enter only fictional guest names and reserve the last seat. Refresh to verify
+it persists; repeat with the same address to verify there is no extra RSVP.
+Sign out and verify the organizer controls are gone. A hosted preview does not
+establish public deployment or real email delivery.

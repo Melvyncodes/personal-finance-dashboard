@@ -3,23 +3,28 @@ import {cookies} from 'next/headers';
 import {redirect} from 'next/navigation';
 import {validPass,createSession,endSession,register,deliver,saveEvent,removeEvent} from '../lib/bookings.mjs';
 import {database,isAdmin,key} from "../lib/state.mjs";
+import {bookingRuntime} from '../lib/runtime.mjs';
 import {localMailer} from '../lib/mailer.mjs';
 const msg=(path,message)=>path+'?message='+encodeURIComponent(message);
 const eventId=f=>{const n=Number(f.get('event'));if(!Number.isSafeInteger(n)||n<1||n>2147483647)throw Error('Invalid event.');return n;};
 export async function login(f){
- const pass=process.env.ADMIN_PASSPHRASE||(!process.env.DATABASE_URL?'local-demo-only':null);
- if(!pass||process.env.DATABASE_URL&&pass.length<16||!validPass(f.get('password'),pass)) redirect(msg('/','Admin credentials not accepted.'));
+ const {passphrase,secure}=bookingRuntime();
+ if(!validPass(f.get('password'),passphrase)) redirect(msg('/','Admin credentials not accepted.'));
  const token=await createSession(await database());
- (await cookies()).set(key,token,{httpOnly:true,sameSite:'strict',secure:process.env.COOKIE_SECURE==='true',path:'/',maxAge:14400});
+ (await cookies()).set(key,token,{httpOnly:true,sameSite:'strict',secure,path:'/',maxAge:14400});
  redirect(msg('/','Signed in.'));
 }
 export async function logout(){
  const jar=await cookies();await endSession(await database(),jar.get(key)?.value);jar.delete(key);redirect('/');
 }
 export async function rsvp(f){
+ const email=f.get('email');
+ if(bookingRuntime().mode==='protected-preview'&&!/^[^@\s]+@example\.test$/i.test(String(email||'').trim())){
+  redirect(msg('/','Use a fictional @example.test address for this preview.'));
+ }
  const db=await database();let message;
  try{
-  const r=await register(db,eventId(f),{name:f.get('name'),email:f.get('email')});
+  const r=await register(db,eventId(f),{name:f.get('name'),email});
   if(r.created){
    const port=process.env.LOCAL_SMTP_PORT;
    let sent=false;
