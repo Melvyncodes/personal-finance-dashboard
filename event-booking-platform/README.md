@@ -14,6 +14,13 @@ npm run dev
 
 Open http://127.0.0.1:3000. Reserve a seat using a fictional name and an `example.test` email. Reusing the same email for the same event does not book another seat. In Organizer Desk, sign in with the credential-free local fixture passphrase `local-demo-only`; create, edit and remove an event. Removing a booked event cancels it without deleting its reservations. The organizer view shows confirmation state, not addresses. Demo data lives in an ephemeral PostgreSQL engine (PGlite); a process restart resets it.
 
+The organizer sees active upcoming events first, earliest first, and can switch to
+Event history for ended or cancelled events (latest scheduled date first).
+Both organizer lists show up to 60 per page with stable ID tie-breaking.
+Guests still see only the first 60 active upcoming events in date order.
+Invalid organizer page numbers use page 1; page numbers are capped at 1,000,000.
+Page boundaries reflect current data if events change while you browse.
+
 ## Persistent PostgreSQL and local email preview
 
 1. Copy `.env.example` to `.env.local`. Point `DATABASE_URL` at a private PostgreSQL database dedicated to this lab, and set a random organizer passphrase of at least 16 characters. Tables initialize automatically.
