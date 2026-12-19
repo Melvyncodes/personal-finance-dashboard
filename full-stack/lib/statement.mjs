@@ -1,8 +1,9 @@
+import {checkLedgerSource,sourceStateSql} from './ledger.mjs';
 const DETAIL_LIMIT=500;
 
 // Read all statement slices in one database snapshot. Only the detail table
 // is capped; totals, categories and clusters use the full selected month.
-export async function readStatement(db, requestedMonth) {
+export async function readStatement(db, requestedMonth, {checkSource=false}={}) {
  const requested = typeof requestedMonth==='string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(requestedMonth) ? requestedMonth : null;
  const {rows:[{statement}]} = await db.query(`
   with months as (
@@ -26,6 +27,7 @@ export async function readStatement(db, requestedMonth) {
    from amounts group by 1
   )
   select json_build_object(
+   'source',(select row_to_json(s) from (${sourceStateSql}) s),
    'months',coalesce((select array_agg(to_char(start,'YYYY-MM') order by start desc) from months),array[]::text[]),
    'month',coalesce((select to_char(start,'YYYY-MM') from selected),'2026-12'),
    'inflow',(select coalesce(-sum(cents) filter(where cents<0),0)::text from posted),
@@ -45,6 +47,8 @@ export async function readStatement(db, requestedMonth) {
   if(!Number.isSafeInteger(parsed)) throw new Error('Statement exceeds supported cent precision');
   return parsed;
  };
- return {...statement,inflow:cents(statement.inflow),outflow:cents(statement.outflow),
+ const {source,...summary}=statement;
+ if(checkSource) checkLedgerSource(source);
+ return {...summary,inflow:cents(statement.inflow),outflow:cents(statement.outflow),
   categories:statement.categories.map(([category,amount])=>[category,cents(amount)])};
 }

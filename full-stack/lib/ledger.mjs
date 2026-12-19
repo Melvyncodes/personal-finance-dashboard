@@ -14,11 +14,30 @@ export function normalize(tx) {
  if (!tx.transaction_id || !/^\d{4}-\d{2}-\d{2}$/.test(tx.date) || !Number.isSafeInteger(cents) || Math.abs(cents)>2e9) throw Error('Invalid sandbox transaction');
  return [tx.transaction_id, tx.date, (tx.merchant_name || tx.name || 'Unlabelled').slice(0,250), cents, tx.iso_currency_code || 'OTHER', categories[raw] || 'Other', tx.pending];
 }
+export class LedgerSourceError extends Error {}
+const sourceError='This ledger belongs to a different Sandbox item or has ambiguous import history. Use a new dedicated PostgreSQL database for this item; existing data was not changed.';
+export const sourceStateSql=`select count(*)::int as source_count, min(item) as item,
+ min(cursor) as cursor, exists(select 1 from ledger_tx) as has_rows from ledger_cursor`;
+export function checkLedgerSource(state,item){
+ if(state.source_count>1 || (!state.source_count && state.has_rows) ||
+    (item!==undefined && state.source_count===1 && state.item!==item)){
+  throw new LedgerSourceError(sourceError);
+ }
+}
+export async function readLedgerCursor(db,item) {
+ const {rows:[state]}=await db.query(sourceStateSql);
+ checkLedgerSource(state,item);
+ return state.cursor??'';
+}
 export async function persist(db, item, previous, batch) {
  return db.transaction(async q=>{
-  await q.query("insert into ledger_cursor(item,cursor) values ($1,'') on conflict do nothing",[item]);
-  const read=await q.query("select cursor from ledger_cursor where item=$1 for update",[item]);
-  if (read.rows[0].cursor !== previous) throw Error('Another sync finished; run sync again');
+  // Serialize first imports, including different-item claims on an empty DB.
+  // Validate legacy state before adding the SQL invariant; never delete or relabel it.
+  await q.query('lock table ledger_cursor in share row exclusive mode');
+  const cursor=await readLedgerCursor(q,item);
+  if (cursor !== previous) throw Error('Another sync finished; run sync again');
+  await q.query('create unique index if not exists ledger_cursor_single_item_idx on ledger_cursor ((true))');
+  await q.query("insert into ledger_cursor(item,cursor) values ($1,'') on conflict(item) do nothing",[item]);
   for(const {kind,tx} of batch.changes){
    if(kind==='removed') await q.query('delete from ledger_tx where id=$1',[tx.transaction_id]);
    else await q.query(`insert into ledger_tx values($1,$2,$3,$4,$5,$6,$7)

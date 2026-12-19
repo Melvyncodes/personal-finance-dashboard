@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { openLedger } from '../lib/db.mjs';
-import { persist } from '../lib/ledger.mjs';
+import { LedgerSourceError, persist, readLedgerCursor } from '../lib/ledger.mjs';
 import { collect, makeSandbox } from '../lib/plaid.mjs';
 const env=process.env;
 try {
@@ -19,7 +19,7 @@ try {
   const item=createHash('sha256').update(token).digest('hex');
   const db=await openLedger(env.DATABASE_URL);
   try{
-   const before=(await db.query('select cursor from ledger_cursor where item=$1',[item])).rows[0]?.cursor||'';
+   const before=await readLedgerCursor(db,item);
    const result=await collect(call,token,before);
    await persist(db,item,before,result);
    console.log('Applied '+result.changes.length+' Sandbox changes. Early syncs may be empty; try again later.');
@@ -27,6 +27,6 @@ try {
  }
 } catch(e) {
  // Do not print Plaid request bodies, access tokens, DB connection strings, or provider messages.
- console.error('Sandbox setup/sync failed:',e.code||'check local credentials, token file, database and network.');
+ console.error('Sandbox setup/sync failed:',e instanceof LedgerSourceError ? e.message : e.code||'check local credentials, token file, database and network.');
  process.exitCode=1;
 }

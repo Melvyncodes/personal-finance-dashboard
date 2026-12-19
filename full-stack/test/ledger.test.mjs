@@ -25,7 +25,7 @@ test('normalization validates API types and preserves signed cents and pending s
  }
 });
 test('real PostgreSQL engine (PGlite): changes and cursor commit atomically; stale cursor and malformed batch roll back',async()=>{
- const db=await openLedger(); try{
+ const db=await openLedger(undefined,{seedFixtures:false}); try{
  await persist(db,'i','',{cursor:'c',changes:[{kind:'added',tx}]});
  await persist(db,'i','c',{cursor:'c2',changes:[{kind:'modified',tx:{...tx,amount:20}}]});
  assert.equal((await db.query("select cents from ledger_tx where id='t1'")).rows[0].cents,2000);
@@ -41,7 +41,7 @@ async function verifyTypedBatchRollback(url) {
  const item='test-item-'+randomUUID();
  const earlier={...tx,transaction_id:'earlier-'+randomUUID(),amount:-3.41};
  const invalid={...tx,transaction_id:'invalid-'+randomUUID(),amount:null};
- const db=await openLedger(url);try {
+ const db=await openLedger(url,{seedFixtures:false});try {
   await persist(db,item,'',{cursor:'baseline',changes:[]});
   const cursor=async()=> (await db.query('select cursor from ledger_cursor where item=$1',[item])).rows[0].cursor;
   const rows=async()=> (await db.query('select id,cents,pending from ledger_tx where id in ($1,$2)',[earlier.transaction_id,invalid.transaction_id])).rows;

@@ -12,14 +12,14 @@ npm test
 npm run dev
 ```
 
-Open http://127.0.0.1:3000 and switch the statement month. December shows $2,100 inflow, $989.45 outflow and two expense clusters; November has a smaller set. A deterministic largest-gap split compares expense amounts, not recurring patterns or budget recommendations. Amounts are integer cents; totals omit transfers, pending entries and other currencies. Positive Plaid amounts are outflows. Negative amounts are inflows, which can include refunds. Recent rows are capped at 5,000.
+Open http://127.0.0.1:3000 and switch the statement month. December shows $2,100 inflow, $989.45 outflow and two expense clusters; November has a smaller set. A deterministic largest-gap split compares expense amounts, not recurring patterns or budget recommendations. Amounts are integer cents; totals omit transfers, pending entries and other currencies. Positive Plaid amounts are outflows. Negative amounts are inflows, which can include refunds. The latest 500 posted USD detail rows are shown; totals and clusters include the entire month.
 
 ## Import data from Plaid Sandbox
 
-1. Start a private local PostgreSQL database and copy `.env.example` to `.env.local`. Fill in `DATABASE_URL` (example shape: `postgresql://USER:PASSWORD@127.0.0.1:5432/ledger_lab`) and the test credentials from your Plaid Sandbox dashboard. The first app run/sync initializes the tables; use a dedicated empty database for one Sandbox item. Nothing here connects to production Plaid.
+1. Start a private local PostgreSQL database and copy `.env.example` to `.env.local`. Fill in `DATABASE_URL` (example shape: `postgresql://USER:PASSWORD@127.0.0.1:5432/ledger_lab`) and the test credentials from your Plaid Sandbox dashboard. The first app run/sync initializes the tables; use a dedicated empty database for one Sandbox item. Nothing here connects to production Plaid. Stop older importer processes before upgrading.
 2. Run `npm run sync -- --create-sandbox` to create a synthetic item and exchange its public token. The access token is written to an ignored local file with mode 0600. Copy only the variable from `.env.sandbox-token` into `.env.local` privately (do not commit either file or paste credentials into chat).
 3. Run `npm run sync`. A low or zero count on a new item is normal while Plaid prepares sample data; rerun later. Run `npm run dev` and open the dashboard.
-4. Run sync again to apply modifications/removals. The importer retries a pagination mutation from the original cursor, then commits all pages and the new cursor in one database transaction. A racing stale cursor cannot overwrite a newer one.
+4. Run sync again to apply modifications/removals. The importer retries a pagination mutation from the original cursor, then commits all pages and the new cursor in one database transaction. A racing stale cursor cannot overwrite a newer one. A successful sync locks the database to that Sandbox item, including a sync with zero transactions. A different item, multiple legacy cursors, or transactions without a legacy cursor are rejected without moving or deleting existing data. Use a new dedicated database in those cases. A legacy database with one cursor can continue with that same item.
 
 The [Plaid Sandbox API](https://plaid.com/docs/api/sandbox/) and [Transactions Sync guide](https://plaid.com/docs/transactions/add-to-app/) describe the credentials, initial delay and cursor semantics. No provider credentials are supplied with the repository; the automated tests use mock HTTP pages, not a live Plaid account. No account-link flow, webhooks, hosted banking data, access controls for multi-user use, or financial advice. Keep the dev server local. For a deployable sample page with no account/data, see the static GitHub Pages calculator retained at the repository root.
 
@@ -29,9 +29,9 @@ The [Plaid Sandbox API](https://plaid.com/docs/api/sandbox/) and [Transactions S
 
 ### Native PostgreSQL regression
 
-Run the batch-rollback test against a throwaway local PostgreSQL database:
+Run the batch rollback, statement, and concurrent first-import tests against a throwaway local PostgreSQL database:
 `LEDGER_TEST_DATABASE_URL=postgres://localhost/ledger_test npm test`. The ordinary
-test run uses in-memory PGlite and skips the optional networked PostgreSQL case.
+test run uses in-memory PGlite and skips the optional native PostgreSQL cases.
 The regression checks that an invalid Plaid API amount or pending flag aborts both
 the transaction batch and its cursor update, even after a valid row was written.
 

@@ -1,11 +1,17 @@
 import {openLedger} from '../lib/db.mjs';
+import {LedgerSourceError} from '../lib/ledger.mjs';
 import {readStatement} from '../lib/statement.mjs';
 export const dynamic='force-dynamic';
 const dollars=c=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(c/100);
 export default async function Page({searchParams}){
  const params=await searchParams;
  const db = await (globalThis.ledgerDemo ??= openLedger(process.env.DATABASE_URL));
- const s=await readStatement(db,params?.month);
+ let s;
+ try {s=await readStatement(db,params?.month,{checkSource:Boolean(process.env.DATABASE_URL)});}
+ catch (err) {
+  if (!(err instanceof LedgerSourceError)) throw err;
+  return <main><p className="eyebrow">SANDBOX FINANCE LAB</p><h1>Ledger Groups</h1><p role="alert">{err.message}</p></main>;
+ }
  const {month,months}=s;
  return <main><p className="eyebrow">SANDBOX FINANCE LAB</p><h1>Ledger Groups</h1><p>{process.env.DATABASE_URL?'PostgreSQL view • configured ledger':'Fictional fixture mode • no bank linked'}. USD only; pending entries and transfers are excluded from inflow/outflow.</p>
  <form><label htmlFor="month">Statement month</label><select id="month" name="month" defaultValue={month}>{(months.length?months:[month]).map(m=><option key={m}>{m}</option>)}</select><button>View month</button></form>
