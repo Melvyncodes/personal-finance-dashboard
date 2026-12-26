@@ -58,3 +58,13 @@ function show(event) {
 document.querySelector('#sample').addEventListener('click', () => { form.reset(); show(); });
 form.addEventListener('submit', show);
 show();
+
+const ledgerInput=document.querySelector('#input');
+ledgerInput.setAttribute('aria-keyshortcuts','Control+Enter Meta+Enter');
+ledgerInput.addEventListener('input',()=>{
+ output.hidden=true;
+ status.textContent='Ledger changed. Summarize again or press Ctrl / ⌘ + Enter.';
+});
+ledgerInput.addEventListener('keydown',event=>{
+ if(event.key==='Enter'&&(event.ctrlKey||event.metaKey)){event.preventDefault();form.requestSubmit();}
+});

@@ -30,3 +30,13 @@ dd { margin: .22rem 0 0; font-weight: 750; font-size: clamp(.95rem, 2.4vw, 1.65r
 .bar { grid-column: 1 / -1; height: .28rem; background: #f1dce2; border-radius: .25rem; }
 .bar span { display: block; height: 100%; background: #b44d68; border-radius: inherit; }
 @media (max-width: 710px) { .workspace { grid-template-columns: 1fr; } }
+
+
+/* Prevent stale ledger totals and support keyboard recalculation */
+#input{font:1rem/1.65 ui-monospace,monospace;resize:vertical}#totals dd,.group strong{font-variant-numeric:tabular-nums}.group li{padding-block:.5rem}#status:not(:empty){padding:.65rem;border-left:3px solid currentColor}#groups{overflow-wrap:anywhere}
+:where(h1,h2,h3){text-wrap:balance}
+:where(button,summary,a,input,textarea,select):focus-visible{outline:3px solid currentColor;outline-offset:3px}
+:where(button,select,summary){cursor:pointer}
+:where(button:disabled,select:disabled){cursor:default}
+@media(max-width:40rem){main,fieldset,section,article,form,form>*{min-width:0}h1,h2,h3,p,li,dd{overflow-wrap:anywhere}input:not([type=checkbox]):not([type=radio]),textarea,select{font-size:16px;max-width:100%}button,summary{min-height:44px}}
+@media(prefers-reduced-motion:no-preference){button:not(:disabled){transition:filter .16s ease,box-shadow .16s ease}button:not(:disabled):hover{filter:brightness(1.08);box-shadow:0 2px 7px #0002}}
