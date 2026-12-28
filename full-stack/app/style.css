@@ -1,9 +1,31 @@
-:root{background:#F2E8DA;color:#3B2418;font-family:system-ui,sans-serif;color-scheme:light}*{box-sizing:border-box}body{margin:0}main{max-width:1050px;margin:auto;padding:clamp(20px,5vw,70px)}h1{font:700 clamp(3em,9vw,6em)/.9 Georgia;margin:.18em 0 .28em;letter-spacing:-.07em}h2{font-size:1.05rem}p{line-height:1.55}.eyebrow{color:#694F40;font-size:.78rem;font-weight:800;letter-spacing:.16em}form{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin:2rem 0}select,button{font:inherit;border:1px solid #694F40;padding:.55rem .8rem;border-radius:.4rem}button{background:#3B2418;color:#FFFDF8;cursor:pointer}button:focus-visible,select:focus-visible{outline:3px solid #694F40;outline-offset:3px}.metrics,.split{display:grid;gap:14px}.metrics{grid-template-columns:repeat(auto-fit,minmax(145px,1fr))}.split{grid-template-columns:repeat(auto-fit,minmax(230px,1fr));margin:16px 0}article,section{background:#FFFDF8;padding:20px;border:1px solid #CBB9A6;border-radius:13px}article strong{font-family:Georgia;font-size:clamp(1.3rem,3vw,2.3rem)}article h2{margin-top:0}.bars{padding:0;list-style:none}.bars li{display:grid;grid-template-columns:1fr auto;gap:5px;margin-bottom:8px}progress{grid-column:span 2;width:100%;accent-color:#28527C}.scroll{overflow:auto}table{border-collapse:collapse;text-align:left;width:100%}td,th{padding:.6rem;border-bottom:1px solid #D8E7F5}
+:root{background:#F1F6F2;color:#102D25;font-family:system-ui,sans-serif;color-scheme:light}*{box-sizing:border-box}body{margin:0}main{max-width:1050px;margin:auto;padding:clamp(20px,5vw,70px)}h1{font:700 clamp(3em,9vw,6em)/.9 Georgia;margin:.18em 0 .28em;letter-spacing:-.07em}h2{font-size:1.05rem}p{line-height:1.55}.eyebrow{color:#3F655A;font-size:.78rem;font-weight:800;letter-spacing:.16em}form{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin:2rem 0}select,button{font:inherit;border:1px solid #3F655A;padding:.55rem .8rem;border-radius:.4rem}button{background:#3F655A;color:#FFFFFF;cursor:pointer}button:focus-visible,select:focus-visible{outline:3px solid #3F655A;outline-offset:3px}.metrics,.split{display:grid;gap:14px}.metrics{grid-template-columns:repeat(auto-fit,minmax(145px,1fr))}.split{grid-template-columns:repeat(auto-fit,minmax(230px,1fr));margin:16px 0}article,section{background:#FFFFFF;padding:20px;border:1px solid #CBDED4;border-radius:13px}article strong{font-family:Georgia;font-size:clamp(1.3rem,3vw,2.3rem)}article h2{margin-top:0}.bars{padding:0;list-style:none}.bars li{display:grid;grid-template-columns:1fr auto;gap:5px;margin-bottom:8px}progress{grid-column:span 2;width:100%;accent-color:#3F655A}.scroll{overflow:auto}table{border-collapse:collapse;text-align:left;width:100%}td,th{padding:.6rem;border-bottom:1px solid #CBDED4}
 
-/* Brown, cream and baby blue */
-article{border-top:4px solid #8EC5FF}
-button{background:#8EC5FF;color:#3B2418;border-color:#3B2418}
-progress{accent-color:#28527C}
+/* Jade Whisper */
 @media screen {
-  :is(button,a,select,input,textarea,summary):focus-visible { outline: 3px solid #3B2418; outline-offset: 3px; box-shadow: 0 0 0 3px #FFFDF8; }
+:root {
+  --page:#F1F6F2; --card:#FFFFFF; --wash:#E1EEE6; --line:#CBDED4;
+  --text:#102D25; --quiet:#3F655A; --action:#205749; --on:#FFFFFF;
+  --highlight:#A6D8C9; --lift:0 12px 32px #1423350a;
+  color-scheme:light; accent-color:var(--action);
+}
+html,body{background:var(--page);color:var(--text)}
+:where(main) a{color:var(--action);text-underline-offset:.2em}
+button{border-radius:8px;cursor:pointer;background:var(--action);color:var(--on)}
+button:disabled{cursor:default;opacity:.65}
+input:where(:not([type=checkbox],[type=radio],[type=range],[type=color],[type=file])),textarea,select{background-color:var(--card);color:var(--text);border:1px solid var(--quiet);border-radius:8px;max-width:100%}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+[hidden]{display:none!important}
+
+form,.group,.metrics article,.split section{box-shadow:var(--lift);border-radius:16px;padding:1.35rem}
+#input{background:#F6FAF7}
+#totals div{border-radius:14px;padding:1rem;background:var(--wash)}
+#totals div:last-child{background:var(--action);color:white}
+#totals div:last-child dt{color:#DAF5EA}
+#totals dd{font-weight:700;letter-spacing:-.035em}
+.bar span,progress{background:var(--action);accent-color:var(--action)}
+#sample{color:var(--action)}
+@media(max-width:43rem){#totals{grid-template-columns:1fr}}
+
+
+
 }
